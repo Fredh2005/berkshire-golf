@@ -38,7 +38,7 @@ header::after{content:"";position:absolute;inset:0;background:linear-gradient(18
 .nav{display:flex;gap:6px}
 .nav button{background:#00000040;border:1px solid #ffffff40;color:#fff;border-radius:999px;min-height:42px;padding:0 16px;font-weight:600}
 .nav button[aria-current=true]{background:var(--lime);border-color:var(--lime);color:var(--limeink)}
-@media(max-width:600px){.hd h1{flex-basis:calc(100% - 60px);font-size:27px}.nav{width:100%}.nav button{flex:1;padding:0 8px}}
+
 main{max-width:1240px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .lbl{font-weight:600;font-size:14px;color:var(--mut);margin:18px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -185,7 +185,7 @@ table{table-layout:fixed}
 .totbar{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between;margin-top:14px;font-weight:600}
 .totbar span{display:block;color:var(--mut);font-size:13px}.totbar b{font:700 30px "Barlow Condensed",sans-serif;color:var(--lime)}
 .swing{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;margin-top:14px}
-.sw{display:grid;grid-template-rows:62px 3px 62px auto;justify-items:center}
+.sw{display:grid;grid-template-rows:40px 3px 40px auto;justify-items:center}
 .sw .up{display:flex;align-items:flex-end;justify-content:center;width:100%}.sw .dn{display:flex;align-items:flex-start;justify-content:center;width:100%}
 .sw i{display:block;width:72%;max-width:18px;border-radius:4px}
 .sw .up i{background:linear-gradient(0deg,#3fae6a,var(--lime))}.sw .dn i{background:linear-gradient(180deg,#d8453a,var(--bad))}
@@ -193,6 +193,90 @@ table{table-layout:fixed}
 .sw small{color:var(--mut);font-size:12px;margin-top:4px}
 .final.gold{box-shadow:0 0 0 3px #e6c36a,0 0 40px #e6c36a55,0 10px 30px #0008}
 .final .ribbon{display:inline-block;background:#e6c36a;color:#3a2a00;font-weight:700;font-size:13px;padding:3px 13px;border-radius:999px;box-shadow:0 2px 8px #0006}
+
+.tabs3{display:none}
+label.chip{display:inline-flex;align-items:center;cursor:pointer}
+.phrow{margin-top:8px;gap:8px}.phrow .note{flex:1;min-width:140px}
+.stat.fg,.stat.full{grid-column:1/-1}
+@media(max-width:600px){
+ .logo{display:none}
+ header{padding:calc(env(safe-area-inset-top) + 6px) 10px 6px;border-bottom-width:2px}
+ .hd{flex-wrap:nowrap;gap:8px}
+ .hd h1{flex:1;flex-basis:auto;font-size:22px}
+ .hd h1 small{display:none}
+ .nav{width:auto;gap:4px}.nav button{flex:none;min-height:36px;padding:0 11px;font-size:14px}
+ main{padding-top:10px}
+ body.fit{overflow:hidden;height:100dvh}
+ body.fit main{height:calc(100dvh - var(--hdr,50px));display:flex;flex-direction:column;overflow:hidden;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+ body.fit main>*{flex:none}
+ body.fit main>.hole,body.fit main>.cardpanes{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ body.fit .strip{padding:0 0 6px;gap:5px}
+ body.fit .strip button{width:40px;height:46px;font-size:15px;border-radius:10px}
+ body.fit .strip button small.m{min-width:22px;height:22px;font-size:12px}
+ body.fit .hhead{margin:0 0 6px;gap:10px;flex-wrap:nowrap;align-items:flex-end}
+ body.fit .hhead .big{font-size:32px}body.fit .hhead .meta{gap:12px}body.fit .hhead .meta b{font-size:22px}body.fit .hhead .meta span{font-size:11px}
+ body.fit .tot .note{display:none}body.fit .tot .big{font-size:28px!important}
+ body.fit .tabs3{display:flex;gap:6px;margin:0 0 8px}
+ .tabs3 button{flex:1;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+ .tabs3 button[aria-pressed=true]{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
+ .tabs3 .arrow{flex:0 0 44px;font-size:26px;line-height:1;padding:0}.tabs3 .arrow:disabled{opacity:.3}
+ body.fit .hole{display:block}
+ body.fit .pane-map .panel{display:none}
+ body.fit .pane-shot .mapcol,body.fit .pane-shot .stats,body.fit .pane-shot .listbox{display:none}
+ body.fit .pane-hole .mapcol,body.fit .pane-hole .shotbox{display:none}
+ body.fit .navb:not(.cardact){display:none}
+ body.fit .mapcol{height:100%;display:flex;flex-direction:column}
+ body.fit .photo{flex:1;min-height:0;max-height:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border-width:2px}
+ body.fit .photo.zoom{display:block;overflow:auto}
+ body.fit .photo img{max-width:none;max-height:none}
+ body.fit .photo.zoom img{width:100%!important;height:auto!important}
+ body.fit .phrow{margin-top:6px;gap:6px;flex-wrap:nowrap}
+ body.fit .phrow .note{font-size:12px;line-height:1.2;min-width:0}
+ body.fit .phrow .chip{flex:none;min-height:34px;font-size:13px;padding:0 10px}
+ body.fit:has(.pane-shot) .strip,body.fit:has(.pane-hole) .strip{display:none}
+ .shotbox{padding:8px 10px}
+ .shotbox>.row:last-of-type{position:sticky;bottom:0;background:#10241a;padding:6px 0 2px;margin-top:6px!important;z-index:3}
+ .shothd{display:none!important}
+ .shotbox .chips{gap:5px}
+ .chip.sm{min-height:30px;padding:0 10px;font-size:14px}
+ .shotbox .lbl{margin:8px 0 5px;font-size:13px}
+ .shotbox .pinl{display:none}
+ .shotbox .seg{margin:6px 0 0!important;gap:5px}.shotbox .seg button{min-height:36px;font-size:14px;padding:0 4px}
+ .shotbox .row{gap:8px;margin-top:8px!important}
+ .shotbox input[type=number]{min-height:40px}
+ .shotbox .hint{font-size:13px;margin:5px 0 0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .shotbox .btn{min-height:44px;font-size:16px;flex:1;padding:0 10px}
+ .stats{gap:8px;margin-top:0!important}
+ .stat{padding:8px 10px}
+ .stat.fg{grid-column:auto}.stat.solo{grid-column:1/-1}
+ .stat .t{font-size:13px}
+ .seg button{min-height:40px}
+ .step{margin-top:4px}.step button{width:44px;height:44px}.step output{font-size:32px}
+ .listbox{margin-top:8px;padding:8px}.shots{margin:0}.shots li{padding:3px 4px 3px 10px}
+ body.fit .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+ body.fit .tile{padding:8px 12px}body.fit .tile b{font-size:28px}
+ body.fit .totbar{display:none}
+ body.fit .final{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 16px;padding:10px 14px}
+ body.fit .final>div:first-of-type{flex:1 1 100%}
+ body.fit .final p{margin:0;font-size:12px}
+ body.fit .final .big{font-size:52px;line-height:1}body.fit .final .big[style]{font-size:30px!important}
+ body.fit .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ body.fit .tile{padding:6px 7px;border-radius:12px}body.fit .tile b{font-size:22px}
+ body.fit .tile span{font-size:11px;line-height:1.2}body.fit .tile span:last-child{display:none}
+ body.fit .box.c-sum{padding:8px 10px;margin-bottom:0!important}
+ body.fit .box.c-sum h3{font-size:20px!important}
+ body.fit .swing{margin-top:6px}body.fit .sw{grid-template-rows:34px 3px 34px auto}
+ body.fit .nh{display:none}
+  body.fit .cp-sum .c-front,body.fit .cp-sum .c-back,body.fit .cp-sum .c-clubs,
+ body.fit .cp-front .c-sum,body.fit .cp-front .c-back,body.fit .cp-front .c-clubs,
+ body.fit .cp-back .c-sum,body.fit .cp-back .c-front,body.fit .cp-back .c-clubs,
+ body.fit .cp-clubs .c-sum,body.fit .cp-clubs .c-front,body.fit .cp-clubs .c-back{display:none}
+ body.fit th,body.fit td{padding:6px 2px}
+ .cardact{gap:6px;margin-top:8px}.cardact .btn{min-height:44px;font-size:15px;padding:0 8px}
+ .cbanner{padding:8px 12px}.cbanner h2{font-size:26px}
+ .setup{gap:4px}
+ .lbl{margin:10px 0 6px}
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
@@ -278,9 +362,15 @@ function setNav(){
 }
 function render(){const a=anim;anim=null;setNav();const v=S.view==='hole'&&!S.round?'setup':S.view;
  document.body.classList.toggle('splash',v==='setup'&&(S.setup.step||'splash')==='splash');
- ({setup:vSetup,hole:vHole,card:vCard,hist:vHist})[v]();
+ document.body.classList.toggle('fit',v==='hole'||v==='card');setHdr();
+ ({setup:vSetup,hole:vHole,card:vCard,hist:vHist})[v]();fitPhoto();
  if(a){const m=$('app');m.classList.remove('in-r','in-l','in-u');void m.offsetWidth;m.classList.add(a);m.addEventListener('animationend',()=>m.classList.remove(a),{once:true});document.querySelectorAll('[data-n]').forEach(countUp)}
  save()}
+function fitPhoto(){const ph=$('photo'),im=$('himg');if(!ph||!im)return;
+ if(!document.body.classList.contains('fit')||ph.classList.contains('zoom')||!im.naturalWidth){im.style.width='';im.style.height='';return}
+ const k=Math.min(ph.clientWidth/im.naturalWidth,ph.clientHeight/im.naturalHeight);im.style.width=Math.floor(im.naturalWidth*k)+'px';im.style.height=Math.floor(im.naturalHeight*k)+'px'}
+function setHdr(){document.documentElement.style.setProperty('--hdr',(document.querySelector('header').offsetHeight||50)+'px');fitPhoto()}
+addEventListener('resize',setHdr);
 function countUp(el){const n=+el.dataset.n;if(!(n>0)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();
  const f=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.createElement('div');d.className='confetti';const cols=['#7ddc82','#ffffff','#ff5a47','#bdf2c0'];
@@ -326,7 +416,7 @@ const mk=(s,p)=>{if(s==null)return'';const d=s-p;return d<=-2?'e':d===-1?'b':d==
 const dot=(p,n,c)=>p&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1?`<i class="dot${c}" style="left:${p[0]*100}%;top:${p[1]*100}%">${n}</i>`:'';
 function vHole(){
  const i=S.round.cur,h=H(i),P=par(i),sc=score(h),pd=S.pend||{},club=pd.club,pin=h.pin||'mid',pc=prevC(),first=!h.shots.length,p3=P===3&&first;
- const m=MAPS[mkey(i)],nextN=h.shots.length+1;
+ const m=MAPS[mkey(i)],nextN=h.shots.length+1,hp=S.hp||'map';
  const remF=`<label style="flex:1"><span class="note">${remLabel(pd)}</span><input type="number" id="prem" inputmode="numeric" min="0" value="${esc(pd.rem??'')}"></label>`;
  const ydsF=`<label style="flex:1"><span class="note">Distance hit (yds)</span><input type="number" id="pyds" inputmode="numeric" min="0" value="${esc(pd.yds??'')}"></label>`;
  const hint=unit(pd)==='ft'?'You are on the green. Enter the length of your putt in feet.':pc!=null&&pc<0?`The ball is ${-pc} yds past the middle of the green. Enter the distance of the next shot as normal.`:pc==null?'Enter the distance you hit. The last shot had no distance to work from.':p3?`Par 3: enter the yardage you hit. The hole is ${yds(i)} yds to the middle of the green.`:first?`Enter what is left to the pin. The hole is ${yds(i)} yds to the middle of the green.`:(h.shots[h.shots.length-1]?.lie==='Green'?`You are on the green, about ${Math.round(pc*3)} ft from the middle. Count your putts with the Putts buttons below.`:`Enter what is left to the pin. You had ${pc} yds to the middle of the green.`);
@@ -335,35 +425,34 @@ function vHole(){
  <div class="hhead"><div class="big">Hole ${i+1}</div>
   <div class="meta"><div><span>Par</span><b>${P}</b></div><div><span>Yards</span><b>${yds(i)}</b></div><div><span>SI</span><b>${si(i)}</b></div>${strokes(i)?`<div><span>Shots rec'd</span><b>${strokes(i)}</b></div>`:''}</div>
   <div class="tot"><span class="note">Total thru ${thru()}</span><div class="big" style="font-size:34px">${sum(S.round.holes.map(dscore))||0} ${thru()?`<span style="color:${toParNow()<0?'var(--lime)':'var(--acc)'}">${fmtPar(toParNow())}</span>`:''}</div></div></div>
- <div class="hole">
+ <div class="tabs3">${'<button class="arrow" data-act="go" data-v="'+(i-1)+'" aria-label="Previous hole"'+(i===0?' disabled':'')+'>‹</button>'}${[['map','Map'],['shot','Shot'],['hole','Hole']].map(([v,t])=>`<button data-act="hp" data-v="${v}" aria-pressed="${hp===v}">${t}</button>`).join('')}${i<17?`<button class="arrow" data-act="go" data-v="${i+1}" aria-label="Next hole">›</button>`:`<button class="arrow" data-act="view" data-v="card" aria-label="Finish and see the card">›</button>`}</div>
+ <div class="hole pane-${hp}">
   <div class="mapcol">
-   ${m?`<div class="photo" id="photo"><div class="pw" id="pw"><img src="${esc(m.src)}" alt="Aerial photo of hole ${i+1}" id="himg">${h.shots.map((x,j)=>dot(x.p,j+1,'')).join('')}${dot(pd.p,nextN,' p')}</div></div><div class="row" style="margin-top:6px"><span class="note" style="flex:1">Tap the photo to mark where the ball finished.</span><button class="chip sm" data-act="zoom">Enlarge</button></div>`
+   ${m?`<div class="photo" id="photo"><div class="pw" id="pw"><img src="${esc(m.src)}" alt="Aerial photo of hole ${i+1}" id="himg">${h.shots.map((x,j)=>dot(x.p,j+1,'')).join('')}${dot(pd.p,nextN,' p')}</div></div>`
       :`<div class="box" style="text-align:center;padding:36px 14px"><b>No photo for this hole yet</b><p class="hint">You can load your own below.</p></div>`}
-   <div class="row" style="margin-top:8px">
-    <label class="btn alt" style="display:inline-grid;place-items:center;font-size:15px;min-height:44px">${m?.user?'Replace my photo':'Use my own photo'}<input type="file" accept="image/*" id="mapfile" hidden></label>
-    ${m?.user?`<button class="btn alt" style="font-size:15px;min-height:44px" data-act="rmphoto">Remove my photo</button>`:''}
-   </div>
+   <div class="row phrow"><span class="note">Tap the photo to mark where the ball finished.</span>${m?`<button class="chip sm" data-act="zoom">Enlarge</button>`:''}<label class="chip sm">${m?.user?'Replace photo':'Own photo'}<input type="file" accept="image/*" id="mapfile" hidden></label>${m?.user?`<button class="chip sm" data-act="rmphoto">Remove</button>`:''}</div>
   </div>
   <div class="panel">
-   <div class="box">
-    <div class="row" style="justify-content:space-between"><h3 style="font-size:26px">Shot ${nextN}</h3><span class="note">${club?esc(club):'Pick a club'}</span></div>
+   <div class="box shotbox">
+    <div class="row shothd" style="justify-content:space-between"><h3 style="font-size:26px">Shot ${nextN}</h3><span class="note">${club?esc(club):'Pick a club'}</span></div>
     <div class="chips" style="margin-top:8px">${S.round.bag.filter(k=>k!=='Putter').map(k=>`<button class="chip sm" data-act="club" data-v="${esc(k)}" aria-pressed="${club===k}">${esc(k)}</button>`).join('')}</div>
     <p class="lbl">Where did it finish?</p><div class="chips">${LIES.map(l=>`<button class="chip sm" data-act="lie" data-v="${l}" aria-pressed="${pd.lie===l}">${l}</button>`).join('')}</div>
-    <p class="lbl">Pin position</p><div class="seg" style="margin-top:0">${[['front','Front'],['mid','Middle'],['back','Back']].map(([v,t])=>`<button data-act="pin" data-v="${v}" aria-pressed="${pin===v}">${t}</button>`).join('')}</div>
+    <p class="lbl pinl">Pin position</p><div class="seg" style="margin-top:0">${[['front','Front pin'],['mid','Middle pin'],['back','Back pin']].map(([v,t])=>`<button data-act="pin" data-v="${v}" aria-pressed="${pin===v}">${t}</button>`).join('')}</div>
     <div class="seg" style="margin-top:12px">${[['short','Short of the pin'],['past','Past the pin']].map(([v,t])=>`<button data-act="side" data-v="${v}" aria-pressed="${(pd.side||'short')===v}">${t}</button>`).join('')}</div>
     <div class="row" style="margin-top:10px">${p3?ydsF+remF:remF+ydsF}</div>
     <p class="hint">${hint}${pin!=='mid'?` A ${pin} pin is counted as ${PIN_OFF} yds ${pin==='front'?'short of':'past'} the middle.`:''}</p>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="saveshot">Log shot</button><button class="btn alt" data-act="cancel">Clear</button></div>
-    ${h.shots.length?`<ul class="shots">${h.shots.map((x,j)=>`<li><span class="n">${j+1}</span><span>${esc(x.club||'—')} · <span class="note">${esc(x.lie||'')}${x.rem!=null?' · '+x.rem+(x.ft?' ft':'')+(x.past?' past':' left'):''}</span></span><span class="d">${x.yds??'–'}y</span><button class="x" data-act="delshot" data-v="${j}" aria-label="Delete shot ${j+1}">×</button></li>`).join('')}</ul>`:''}
    </div>
    <div class="stats" style="margin-top:6px">
-    ${P>=4?`<div class="stat" style="grid-column:1/-1"><div class="t">Fairway in reg ${h.fir==null&&autoFir(i)!=null?'<span class="auto">auto</span>':''}</div><div class="seg">${[['left','← Left'],['hit','Hit'],['right','Right →']].map(([v,t])=>`<button data-act="fir" data-v="${v}" aria-pressed="${fir(i)===v}">${t}</button>`).join('')}</div></div>`:''}
-    <div class="stat" style="grid-column:1/-1"><div class="t">Green in reg ${h.gir==null&&autoGir(i)!=null?'<span class="auto">auto</span>':''}</div><div class="seg"><button data-act="gir" data-v="1" aria-pressed="${gir(i)===true}">Yes</button><button data-act="gir" data-v="0" aria-pressed="${gir(i)===false}">No</button></div></div>
+    ${P>=4?`<div class="stat fg"><div class="t">Fairway in reg ${h.fir==null&&autoFir(i)!=null?'<span class="auto">auto</span>':''}</div><div class="seg">${[['left','← Left'],['hit','Hit'],['right','Right →']].map(([v,t])=>`<button data-act="fir" data-v="${v}" aria-pressed="${fir(i)===v}">${t}</button>`).join('')}</div></div>`:''}
+    <div class="stat fg${P<4?' solo':''}"><div class="t">Green in reg ${h.gir==null&&autoGir(i)!=null?'<span class="auto">auto</span>':''}</div><div class="seg"><button data-act="gir" data-v="1" aria-pressed="${gir(i)===true}">Yes</button><button data-act="gir" data-v="0" aria-pressed="${gir(i)===false}">No</button></div></div>
     <div class="stat"><div class="t">Putts</div><div class="step"><button data-act="putts" data-v="-1" aria-label="One fewer putt">−</button><output>${h.putts??'–'}</output><button data-act="putts" data-v="1" aria-label="One more putt">+</button></div></div>
     <div class="stat"><div class="t">Penalties</div><div class="step"><button data-act="pen" data-v="-1" aria-label="One fewer penalty">−</button><output>${h.pen||0}</output><button data-act="pen" data-v="1" aria-label="One more penalty">+</button></div></div>
-    <div class="stat" style="grid-column:1/-1"><div class="t">Score ${!h.man&&sc!=null?'<span class="auto">shots + putts + penalties</span>':''}${h.man?'<button class="auto" style="border:0;background:none" data-act="unman">use auto</button>':''}</div>
+    <div class="stat full"><div class="t">Score ${!h.man&&sc!=null?'<span class="auto">shots + putts + penalties</span>':''}${h.man?'<button class="auto" style="border:0;background:none" data-act="unman">use auto</button>':''}</div>
      <div class="step"><button data-act="score" data-v="-1" aria-label="Lower score">−</button><output>${sc??'–'}${sc!=null&&done(h)?` <span style="font-size:20px;color:var(--mut)">${fmtPar(sc-P)}</span>`:''}</output><button data-act="score" data-v="1" aria-label="Higher score">+</button></div></div>
    </div>
+
+   ${h.shots.length?`<div class="box listbox"><ul class="shots">${h.shots.map((x,j)=>`<li><span class="n">${j+1}</span><span>${esc(x.club||'—')} · <span class="note">${esc(x.lie||'')}${x.rem!=null?' · '+x.rem+(x.ft?' ft':'')+(x.past?' past':' left'):''}</span></span><span class="d">${x.yds??'–'}y</span><button class="x" data-act="delshot" data-v="${j}" aria-label="Delete shot ${j+1}">×</button></li>`).join('')}</ul></div>`:''}
    <div class="navb"><button class="btn alt" data-act="go" data-v="${i-1}" ${i===0?'disabled':''}>← Hole ${i}</button>${i<17?`<button class="btn pine" data-act="go" data-v="${i+1}">Hole ${i+2} →</button>`:`<button class="btn" data-act="view" data-v="card">Finish: see card</button>`}</div>
   </div>
  </div>`;
@@ -371,6 +460,7 @@ function vHole(){
  $('pw')?.addEventListener('click',e=>{const r=$('himg').getBoundingClientRect(),p=[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)];
   S.pend={...(S.pend||{}),p};$('pw').querySelector('.dot.p')?.remove();$('pw').insertAdjacentHTML('beforeend',dot(p,S.round.holes[S.round.cur].shots.length+1,' p'));save()});
  $('mapfile').addEventListener('change',loadMap);
+ $('himg')?.addEventListener('load',fitPhoto);fitPhoto();
  const live=(id,k,o)=>$(id).addEventListener('input',e=>{const pd=S.pend??={};pd[k]=e.target.value;pd.last=k;recalc();const f=$(o);if(f&&document.activeElement!==f)f.value=pd[o==='pyds'?'yds':'rem']??'';
   document.querySelectorAll('[data-act=side]').forEach(b=>b.setAttribute('aria-pressed',(pd.side||'short')===b.dataset.v));$('prem').previousElementSibling.textContent=remLabel(pd);save()});
  live('prem','rem','pyds');live('pyds','yds','prem');
@@ -384,8 +474,8 @@ function loadMap(e){
 }
 
 function vCard(){
- const r=S.round;
- $('app').innerHTML=cardHTML(r)+`<div class="navb" style="flex-wrap:wrap"><button class="btn alt" data-act="view" data-v="hole">Back to hole ${r.cur+1}</button><button class="btn alt" data-act="copy">Copy scorecard</button><button class="btn" data-act="finish">Save round & finish</button></div>`;
+ const r=S.round,cp=S.cp||'sum',tabs=[['sum','Summary'],['front','Front 9'],['back','Back 9']].concat(clubStats([r]).length?[['clubs','Clubs']]:[]);
+ $('app').innerHTML=`<div class="tabs3">${tabs.map(([v,t])=>`<button data-act="cp" data-v="${v}" aria-pressed="${cp===v}">${t}</button>`).join('')}</div>`+cardHTML(r)+`<div class="navb cardact"><button class="btn alt" data-act="view" data-v="hole">← Hole ${r.cur+1}</button><button class="btn alt" data-act="copy">Copy card</button><button class="btn" data-act="finish">Save round</button></div>`;
 }
 function cardHTML(r){
  const c=COURSES[r.course],S2=r;const sc=r.holes.map(h=>score(h));
@@ -403,20 +493,20 @@ function cardHTML(r){
   const ss=sc.slice(a,b);o+=`<tr class="sub"><td>${lab}</td><td>${sum(y.slice(a,b))}</td><td>${sum(c.par.slice(a,b))}</td><td></td><td>${sum(ss)||''}</td><td>${sum(r.holes.slice(a,b).map(h=>h.putts))||''}</td><td></td><td></td>${hcp?`<td>${sum(pts.slice(a,b))}</td>`:''}</tr>`;return o};
  const date=new Date(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
  const clubs=clubStats([r]);
- return`<div class="final${gold?' gold':''}" style="background:${c.col}">${gold?'<div style="flex-basis:100%;margin-bottom:-12px"><span class="ribbon">Great round</span></div>':''}<div><p>${esc(r.name||'Your round')} · ${c.name} course · ${esc(r.tee)} tees · ${date}</p><div class="big" ${tot?`data-n="${tot}"`:''}>${tot||'–'}</div></div>
+ return`<div class="cardpanes cp-${S.cp||'sum'}"><div class="final c-sum${gold?' gold':''}" style="background:${c.col}">${gold?'<div style="flex-basis:100%;margin-bottom:-12px"><span class="ribbon">Great round</span></div>':''}<div><p>${esc(r.name||'Your round')} · ${c.name} course · ${esc(r.tee)} tees · ${date}</p><div class="big" ${tot?`data-n="${tot}"`:''}>${tot||'–'}</div></div>
   <div><p>To par</p><div class="big" style="font-size:52px">${done?fmtPar(tot-parPlayed):'–'}</div></div>
   ${hcp?`<div><p>Stableford (hcp ${parseInt(r.hcp)})</p><div class="big" style="font-size:52px" data-n="${sum(pts)}">${sum(pts)}</div></div>`:''}
   <div><p>Holes played</p><div class="big" style="font-size:52px">${done}/18</div></div></div>
- <div class="tiles"><div class="tile"><span>Putts</span><b>${putts||'–'}</b><span>${done?(putts/done).toFixed(1)+' per hole':''}</span></div>
+ <div class="tiles c-sum"><div class="tile"><span>Putts</span><b>${putts||'–'}</b><span>${done?(putts/done).toFixed(1)+' per hole':''}</span></div>
   <div class="tile"><span>Fairways hit</span><b>${firN.length?firHit+'/'+firN.length:'–'}</b><span>${firN.length?Math.round(firHit/firN.length*100)+'%':''} ${firN.length?'· L '+firN.filter(x=>x==='left').length+' R '+firN.filter(x=>x==='right').length:''}</span></div>
   <div class="tile"><span>Greens in reg</span><b>${girN.length?girHit+'/'+girN.length:'–'}</b><span>${girN.length?Math.round(girHit/girN.length*100)+'%':''}</span></div>
   <div class="tile"><span>Penalties</span><b>${sum(r.holes.map(h=>h.pen))}</b><span>strokes</span></div></div>
- <div class="box" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><h3 style="font-size:26px">Against par, hole by hole</h3><span class="note">Out ${dr(0,9)} · In ${dr(9,18)}</span></div>
-  <div class="swing">${sc.map((x,i)=>{const d=x==null?null:x-P(i),h=d==null?0:Math.min(Math.abs(d),3)*20;return`<div class="sw"><div class="up">${d!=null&&d<0?`<i style="height:${h}px"></i>`:''}</div><div class="mid${d===0?' p':''}"></div><div class="dn">${d!=null&&d>0?`<i style="height:${h}px"></i>`:''}</div><small>${i+1}</small></div>`}).join('')}</div></div>
- <div class="nines"><div><h3 class="nh">Front nine</h3><div class="scroll"><table>${head}<tbody>${row(0,9,'Out')}</tbody></table></div></div>
-  <div><h3 class="nh">Back nine</h3><div class="scroll"><table>${head}<tbody>${row(9,18,'In')}</tbody></table></div></div></div>
- <div class="box totbar"><div><span>Yards</span><b>${sum(y)}</b></div><div><span>Par</span><b>${sum(c.par)}</b></div><div><span>Score</span><b>${tot||'–'}</b></div><div><span>Putts</span><b>${putts||'–'}</b></div><div><span>Fairways</span><b>${firHit}</b></div><div><span>Greens</span><b>${girHit}</b></div>${hcp?`<div><span>Points</span><b>${sum(pts)}</b></div>`:''}</div>
- ${clubs.length?`<h2 style="font-size:30px;margin:24px 0 10px">Club distances this round</h2>${clubBars(clubs)}`:''}`;
+ <div class="box c-sum" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><h3 style="font-size:26px">Against par, hole by hole</h3><span class="note">Out ${dr(0,9)} · In ${dr(9,18)}</span></div>
+  <div class="swing">${sc.map((x,i)=>{const d=x==null?null:x-P(i),h=d==null?0:Math.min(Math.abs(d),3)*11;return`<div class="sw"><div class="up">${d!=null&&d<0?`<i style="height:${h}px"></i>`:''}</div><div class="mid${d===0?' p':''}"></div><div class="dn">${d!=null&&d>0?`<i style="height:${h}px"></i>`:''}</div><small>${i+1}</small></div>`}).join('')}</div></div>
+ <div class="nines"><div class="c-front"><h3 class="nh">Front nine</h3><div class="scroll"><table>${head}<tbody>${row(0,9,'Out')}</tbody></table></div></div>
+  <div class="c-back"><h3 class="nh">Back nine</h3><div class="scroll"><table>${head}<tbody>${row(9,18,'In')}</tbody></table></div></div></div>
+ <div class="box totbar c-sum"><div><span>Yards</span><b>${sum(y)}</b></div><div><span>Par</span><b>${sum(c.par)}</b></div><div><span>Score</span><b>${tot||'–'}</b></div><div><span>Putts</span><b>${putts||'–'}</b></div><div><span>Fairways</span><b>${firHit}</b></div><div><span>Greens</span><b>${girHit}</b></div>${hcp?`<div><span>Points</span><b>${sum(pts)}</b></div>`:''}</div>
+ ${clubs.length?`<div class="c-clubs"><h2 style="font-size:30px;margin:24px 0 10px">Club distances this round</h2>${clubBars(clubs)}</div>`:''}</div>`;
 }
 function firOf(r,i){const cur=S.round;S.round=r;try{return fir(i,r.holes[i])}finally{S.round=cur}}
 function girOf(r,i){const cur=S.round;S.round=r;try{return gir(i,r.holes[i])}finally{S.round=cur}}
@@ -451,7 +541,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;const u=S.setup;
  const nameEl=$('pname'),hcpEl=$('phcp');if(nameEl)u.name=nameEl.value.trim();if(hcpEl)u.hcp=hcpEl.value;
  switch(a){
- case'view':if(S.view==='hole'&&S.round)celebrate(H(),S.round.cur);S.view=v;if(v==='setup')S.setup.step='splash';anim='in-u';window.scrollTo(0,0);return render();
+ case'view':if(S.view==='hole'&&S.round)celebrate(H(),S.round.cur);S.view=v;if(v==='setup')S.setup.step='splash';if(v==='card')S.cp='sum';if(v==='hole'&&!S.hp)S.hp='map';anim='in-u';window.scrollTo(0,0);return render();
  case'begin':u.step='course';anim='in-r';window.scrollTo(0,0);return render();
  case'back':u.step=u.step==='bag'?'course':'splash';anim='in-l';window.scrollTo(0,0);return render();
  case'course':u.course=v;u.step='bag';anim='in-r';window.scrollTo(0,0);return render();
@@ -460,13 +550,15 @@ document.addEventListener('click',e=>{
  case'bag':u.bag=u.bag.includes(v)?u.bag.filter(x=>x!==v):ALLCLUBS.filter(x=>u.bag.includes(x)||x===v);return render();
  case'start':if(S.round&&S.round.holes.some(h=>score(h)!=null))return ask('Start a new round? The one in progress will be saved to History first.','Start new','startok');return startRound();
  case'startok':$('layer').innerHTML='';if(S.round)archive();return startRound();
- case'go':{const n=+v;if(n<0||n>17)return;celebrate(H(),S.round.cur);anim=n>S.round.cur?'in-r':'in-l';S.round.cur=n;S.pend=null;loadMaps().then(render);return}
+ case'go':{const n=+v;if(n<0||n>17)return;celebrate(H(),S.round.cur);anim=n>S.round.cur?'in-r':'in-l';S.hp='map';S.round.cur=n;S.pend=null;loadMaps().then(render);return}
  case'club':S.pend={...(S.pend||{}),club:S.pend?.club===v?null:v};return render();
  case'lie':{const was=unit(S.pend),n={...(S.pend||{}),lie:S.pend?.lie===v?null:v};S.pend=n;
   if(unit(n)!==was){if(n.last==='rem'){n.rem='';n.yds=''}else recalc()}
   return render()}
  case'side':S.pend={...(S.pend||{}),side:v};if(S.pend.rem!==''&&S.pend.rem!=null)S.pend.last='rem';recalc();return render();
- case'zoom':{const ph=$('photo').classList.toggle('zoom');b.textContent=ph?'Shrink':'Enlarge';return}
+ case'zoom':{const ph=$('photo').classList.toggle('zoom');b.textContent=ph?'Shrink':'Enlarge';fitPhoto();return}
+ case'hp':S.hp=v;return render();
+ case'cp':S.cp=v;return render();
  case'pin':H().pin=v;recalc();return render();
  case'cancel':S.pend=null;return render();
  case'saveshot':{const pd=S.pend||{},h=H(),pc=prevC(),o=pinOff(h.pin);
@@ -501,7 +593,7 @@ document.addEventListener('click',e=>{
  case'close':$('layer').innerHTML='';return;
  }
 });
-function startRound(){const u=S.setup;S.round={id:Date.now().toString(36),date:Date.now(),course:u.course,tee:u.tee,si:u.si,hcp:u.hcp,name:u.name,bag:u.bag.slice(),cur:0,holes:Array.from({length:18},newHole)};S.pend=null;S.view='hole';u.step='splash';anim='in-u';loadMaps().then(render)}
+function startRound(){const u=S.setup;S.round={id:Date.now().toString(36),date:Date.now(),course:u.course,tee:u.tee,si:u.si,hcp:u.hcp,name:u.name,bag:u.bag.slice(),cur:0,holes:Array.from({length:18},newHole)};S.pend=null;S.hp='map';S.view='hole';u.step='splash';anim='in-u';loadMaps().then(render)}
 function archive(){if(!S.round||!S.round.holes.some(h=>score(h)!=null))return;const hs=hist().filter(r=>r.id!==S.round.id);hs.push(S.round);store.set('bk.hist',hs)}
 async function loadMaps(){if(!S.round)return;const k=mkey(S.round.cur);if(!(k in MAPS)){let m=await idb.get(k);
  if(!m&&BUILTIN[S.round.course])m={src:`maps/${k}.webp`,w:0,h:0};MAPS[k]=m||null}}
