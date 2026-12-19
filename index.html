@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;min-height:100vh;
- background:repeating-linear-gradient(90deg,#08130e 0 90px,#0a1811 90px 180px) fixed}
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-linear-gradient(90deg,#08130e 0 90px,#0a1811 90px 180px) fixed}
 h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -170,6 +170,29 @@ body.splash main{max-width:none;padding:0}
 .confetti i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
 @media(max-width:820px){.course.bigc{grid-template-columns:minmax(0,1fr)}.course.bigc .cbtn{min-height:170px}.step-h{font-size:38px}}
+
+.box,.stat,.tile,.cbanner,.hero{background:linear-gradient(155deg,#ffffff14 0%,#ffffff05 55%),var(--card);border:1px solid #ffffff1f;box-shadow:inset 0 1px 0 #ffffff2b,0 10px 26px #00000052;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.modal>div{background:linear-gradient(155deg,#ffffff18,#ffffff06),#10241a;border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff2b,0 20px 50px #000a;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+table{table-layout:fixed}
+.strip button small.m{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-top:2px;font-size:14px;line-height:1;border:2px solid transparent}
+.m.b{border-color:var(--lime)!important;border-radius:50%}.m.e{border:4px double var(--lime)!important;border-radius:50%}
+.m.o{border-color:var(--bad)!important;border-radius:4px}.m.d{border:4px double var(--bad)!important;border-radius:4px}
+.strip button[aria-current=true] .m.b,.strip button[aria-current=true] .m.e{border-color:var(--limeink)!important}
+.strip button[aria-current=true] .m.o,.strip button[aria-current=true] .m.d{border-color:#8a1f12!important}
+.nines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.nines{grid-template-columns:minmax(0,1fr)}}
+.nh{font-size:26px;margin:0 0 6px}
+.totbar{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between;margin-top:14px;font-weight:600}
+.totbar span{display:block;color:var(--mut);font-size:13px}.totbar b{font:700 30px "Barlow Condensed",sans-serif;color:var(--lime)}
+.swing{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;margin-top:14px}
+.sw{display:grid;grid-template-rows:62px 3px 62px auto;justify-items:center}
+.sw .up{display:flex;align-items:flex-end;justify-content:center;width:100%}.sw .dn{display:flex;align-items:flex-start;justify-content:center;width:100%}
+.sw i{display:block;width:72%;max-width:18px;border-radius:4px}
+.sw .up i{background:linear-gradient(0deg,#3fae6a,var(--lime))}.sw .dn i{background:linear-gradient(180deg,#d8453a,var(--bad))}
+.sw .mid{width:100%;height:3px;border-radius:2px;background:var(--line)}.sw .mid.p{background:var(--mut)}
+.sw small{color:var(--mut);font-size:12px;margin-top:4px}
+.final.gold{box-shadow:0 0 0 3px #e6c36a,0 0 40px #e6c36a55,0 10px 30px #0008}
+.final .ribbon{display:inline-block;background:#e6c36a;color:#3a2a00;font-weight:700;font-size:13px;padding:3px 13px;border-radius:999px;box-shadow:0 2px 8px #0006}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
@@ -299,6 +322,7 @@ function thru(){return S.round.holes.filter(h=>dscore(h)!=null).length}
 function toParNow(){let t=0;S.round.holes.forEach((h,i)=>{const s=dscore(h);if(s!=null)t+=s-par(i)});return t}
 const fmtPar=n=>n===0?'E':(n>0?'+'+n:''+n);
 
+const mk=(s,p)=>{if(s==null)return'';const d=s-p;return d<=-2?'e':d===-1?'b':d===1?'o':d>=2?'d':''};
 const dot=(p,n,c)=>p&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1?`<i class="dot${c}" style="left:${p[0]*100}%;top:${p[1]*100}%">${n}</i>`:'';
 function vHole(){
  const i=S.round.cur,h=H(i),P=par(i),sc=score(h),pd=S.pend||{},club=pd.club,pin=h.pin||'mid',pc=prevC(),first=!h.shots.length,p3=P===3&&first;
@@ -307,10 +331,10 @@ function vHole(){
  const ydsF=`<label style="flex:1"><span class="note">Distance hit (yds)</span><input type="number" id="pyds" inputmode="numeric" min="0" value="${esc(pd.yds??'')}"></label>`;
  const hint=unit(pd)==='ft'?'You are on the green. Enter the length of your putt in feet.':pc!=null&&pc<0?`The ball is ${-pc} yds past the middle of the green. Enter the distance of the next shot as normal.`:pc==null?'Enter the distance you hit. The last shot had no distance to work from.':p3?`Par 3: enter the yardage you hit. The hole is ${yds(i)} yds to the middle of the green.`:first?`Enter what is left to the pin. The hole is ${yds(i)} yds to the middle of the green.`:(h.shots[h.shots.length-1]?.lie==='Green'?`You are on the green, about ${Math.round(pc*3)} ft from the middle. Count your putts with the Putts buttons below.`:`Enter what is left to the pin. You had ${pc} yds to the middle of the green.`);
  $('app').innerHTML=`
- <div class="strip" id="strip">${S.round.holes.map((x,j)=>{const s=dscore(x);return`<button data-act="go" data-v="${j}" aria-current="${j===i}" aria-label="Hole ${j+1}">${j+1}<small>${s??'·'}</small></button>`}).join('')}</div>
+ <div class="strip" id="strip">${S.round.holes.map((x,j)=>{const s=dscore(x);return`<button data-act="go" data-v="${j}" aria-current="${j===i}" aria-label="Hole ${j+1}">${j+1}<small class="m ${mk(s,par(j))}">${s??'·'}</small></button>`}).join('')}</div>
  <div class="hhead"><div class="big">Hole ${i+1}</div>
   <div class="meta"><div><span>Par</span><b>${P}</b></div><div><span>Yards</span><b>${yds(i)}</b></div><div><span>SI</span><b>${si(i)}</b></div>${strokes(i)?`<div><span>Shots rec'd</span><b>${strokes(i)}</b></div>`:''}</div>
-  <div class="tot"><span class="note">Total thru ${thru()}</span><div class="big" style="font-size:34px">${sum(S.round.holes.map(dscore))||0} ${thru()?`<span style="color:var(--acc)">${fmtPar(toParNow())}</span>`:''}</div></div></div>
+  <div class="tot"><span class="note">Total thru ${thru()}</span><div class="big" style="font-size:34px">${sum(S.round.holes.map(dscore))||0} ${thru()?`<span style="color:${toParNow()<0?'var(--lime)':'var(--acc)'}">${fmtPar(toParNow())}</span>`:''}</div></div></div>
  <div class="hole">
   <div class="mapcol">
    ${m?`<div class="photo" id="photo"><div class="pw" id="pw"><img src="${esc(m.src)}" alt="Aerial photo of hole ${i+1}" id="himg">${h.shots.map((x,j)=>dot(x.p,j+1,'')).join('')}${dot(pd.p,nextN,' p')}</div></div><div class="row" style="margin-top:6px"><span class="note" style="flex:1">Tap the photo to mark where the ball finished.</span><button class="chip sm" data-act="zoom">Enlarge</button></div>`
@@ -371,12 +395,15 @@ function cardHTML(r){
  const pts=sc.map((s,i)=>s==null?null:Math.max(0,2+P(i)+strokes(i,r)-s));
  const firH=r.holes.map((h,i)=>P(i)>=4?firOf(r,i):undefined),firN=firH.filter(x=>x!==undefined&&x!=null),firHit=firN.filter(x=>x==='hit').length;
  const girN=r.holes.map((h,i)=>girOf(r,i)).filter(x=>x!=null),girHit=girN.filter(x=>x).length;
- const cls=(s,p)=>{if(s==null)return'';const d=s-p;return d<=-2?'e':d===-1?'b':d===1?'o':d>=2?'d':''};
+ const cls=mk;
+ const gold=hcp?(done===18&&sum(pts)>=36):(done>=9&&tot-parPlayed<=0);
+ const dr=(a,b)=>fmtPar(sum(sc.slice(a,b).map((x,k)=>x==null?0:x-P(a+k))));
+ const head=`<thead><tr><th>Hole</th><th>Yds</th><th>Par</th><th>SI</th><th>Score</th><th>Putts</th><th>FIR</th><th>GIR</th>${hcp?'<th>Pts</th>':''}</tr></thead>`;
  const row=(a,b,lab)=>{let o='';for(let i=a;i<b;i++){const s=sc[i],f=firH[i];o+=`<tr><td>${i+1}</td><td>${y[i]}</td><td>${P(i)}</td><td>${c.si[r.si][i]}</td><td><span class="sc ${cls(s,P(i))}">${s??''}</span></td><td>${r.holes[i].putts??''}</td><td>${f===undefined?'':f==='hit'?'✓':f==='left'?'←':f==='right'?'→':''}</td><td>${girOf(r,i)==null?'':girOf(r,i)?'✓':'·'}</td>${hcp?`<td>${pts[i]??''}</td>`:''}</tr>`}
   const ss=sc.slice(a,b);o+=`<tr class="sub"><td>${lab}</td><td>${sum(y.slice(a,b))}</td><td>${sum(c.par.slice(a,b))}</td><td></td><td>${sum(ss)||''}</td><td>${sum(r.holes.slice(a,b).map(h=>h.putts))||''}</td><td></td><td></td>${hcp?`<td>${sum(pts.slice(a,b))}</td>`:''}</tr>`;return o};
  const date=new Date(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
  const clubs=clubStats([r]);
- return`<div class="final" style="background:${c.col}"><div><p>${esc(r.name||'Your round')} · ${c.name} course · ${esc(r.tee)} tees · ${date}</p><div class="big" ${tot?`data-n="${tot}"`:''}>${tot||'–'}</div></div>
+ return`<div class="final${gold?' gold':''}" style="background:${c.col}">${gold?'<div style="flex-basis:100%;margin-bottom:-12px"><span class="ribbon">Great round</span></div>':''}<div><p>${esc(r.name||'Your round')} · ${c.name} course · ${esc(r.tee)} tees · ${date}</p><div class="big" ${tot?`data-n="${tot}"`:''}>${tot||'–'}</div></div>
   <div><p>To par</p><div class="big" style="font-size:52px">${done?fmtPar(tot-parPlayed):'–'}</div></div>
   ${hcp?`<div><p>Stableford (hcp ${parseInt(r.hcp)})</p><div class="big" style="font-size:52px" data-n="${sum(pts)}">${sum(pts)}</div></div>`:''}
   <div><p>Holes played</p><div class="big" style="font-size:52px">${done}/18</div></div></div>
@@ -384,8 +411,11 @@ function cardHTML(r){
   <div class="tile"><span>Fairways hit</span><b>${firN.length?firHit+'/'+firN.length:'–'}</b><span>${firN.length?Math.round(firHit/firN.length*100)+'%':''} ${firN.length?'· L '+firN.filter(x=>x==='left').length+' R '+firN.filter(x=>x==='right').length:''}</span></div>
   <div class="tile"><span>Greens in reg</span><b>${girN.length?girHit+'/'+girN.length:'–'}</b><span>${girN.length?Math.round(girHit/girN.length*100)+'%':''}</span></div>
   <div class="tile"><span>Penalties</span><b>${sum(r.holes.map(h=>h.pen))}</b><span>strokes</span></div></div>
- <div class="scroll"><table><thead><tr><th>Hole</th><th>Yds</th><th>Par</th><th>SI</th><th>Score</th><th>Putts</th><th>FIR</th><th>GIR</th>${hcp?'<th>Pts</th>':''}</tr></thead><tbody>${row(0,9,'Out')}${row(9,18,'In')}
- <tr class="sub"><td>Total</td><td>${sum(y)}</td><td>${sum(c.par)}</td><td></td><td>${tot||''}</td><td>${putts||''}</td><td>${firHit||''}</td><td>${girHit||''}</td>${hcp?`<td>${sum(pts)}</td>`:''}</tr></tbody></table></div>
+ <div class="box" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><h3 style="font-size:26px">Against par, hole by hole</h3><span class="note">Out ${dr(0,9)} · In ${dr(9,18)}</span></div>
+  <div class="swing">${sc.map((x,i)=>{const d=x==null?null:x-P(i),h=d==null?0:Math.min(Math.abs(d),3)*20;return`<div class="sw"><div class="up">${d!=null&&d<0?`<i style="height:${h}px"></i>`:''}</div><div class="mid${d===0?' p':''}"></div><div class="dn">${d!=null&&d>0?`<i style="height:${h}px"></i>`:''}</div><small>${i+1}</small></div>`}).join('')}</div></div>
+ <div class="nines"><div><h3 class="nh">Front nine</h3><div class="scroll"><table>${head}<tbody>${row(0,9,'Out')}</tbody></table></div></div>
+  <div><h3 class="nh">Back nine</h3><div class="scroll"><table>${head}<tbody>${row(9,18,'In')}</tbody></table></div></div></div>
+ <div class="box totbar"><div><span>Yards</span><b>${sum(y)}</b></div><div><span>Par</span><b>${sum(c.par)}</b></div><div><span>Score</span><b>${tot||'–'}</b></div><div><span>Putts</span><b>${putts||'–'}</b></div><div><span>Fairways</span><b>${firHit}</b></div><div><span>Greens</span><b>${girHit}</b></div>${hcp?`<div><span>Points</span><b>${sum(pts)}</b></div>`:''}</div>
  ${clubs.length?`<h2 style="font-size:30px;margin:24px 0 10px">Club distances this round</h2>${clubBars(clubs)}`:''}`;
 }
 function firOf(r,i){const cur=S.round;S.round=r;try{return fir(i,r.holes[i])}finally{S.round=cur}}
