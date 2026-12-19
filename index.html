@@ -277,6 +277,7 @@ label.chip{display:inline-flex;align-items:center;cursor:pointer}
  .setup{gap:4px}
  .lbl{margin:10px 0 6px}
 }
+.na{color:var(--mut);font-size:12px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
@@ -435,6 +436,7 @@ function vHole(){
   <div class="panel">
    <div class="box shotbox">
     <div class="row shothd" style="justify-content:space-between"><h3 style="font-size:26px">Shot ${nextN}</h3><span class="note">${club?esc(club):'Pick a club'}</span></div>
+    <div class="seg typeseg" style="margin-top:8px">${[['full','Full shot'],['relief','Relief shot']].map(([v,t])=>`<button data-act="stype" data-v="${v}" aria-pressed="${(pd.type||'full')===v}">${t}</button>`).join('')}</div>
     <div class="chips" style="margin-top:8px">${S.round.bag.filter(k=>k!=='Putter').map(k=>`<button class="chip sm" data-act="club" data-v="${esc(k)}" aria-pressed="${club===k}">${esc(k)}</button>`).join('')}</div>
     <p class="lbl">Where did it finish?</p><div class="chips">${LIES.map(l=>`<button class="chip sm" data-act="lie" data-v="${l}" aria-pressed="${pd.lie===l}">${l}</button>`).join('')}</div>
     <p class="lbl pinl">Pin position</p><div class="seg" style="margin-top:0">${[['front','Front pin'],['mid','Middle pin'],['back','Back pin']].map(([v,t])=>`<button data-act="pin" data-v="${v}" aria-pressed="${pin===v}">${t}</button>`).join('')}</div>
@@ -452,7 +454,7 @@ function vHole(){
      <div class="step"><button data-act="score" data-v="-1" aria-label="Lower score">−</button><output>${sc??'–'}${sc!=null&&done(h)?` <span style="font-size:20px;color:var(--mut)">${fmtPar(sc-P)}</span>`:''}</output><button data-act="score" data-v="1" aria-label="Higher score">+</button></div></div>
    </div>
 
-   ${h.shots.length?`<div class="box listbox"><ul class="shots">${h.shots.map((x,j)=>`<li><span class="n">${j+1}</span><span>${esc(x.club||'—')} · <span class="note">${esc(x.lie||'')}${x.rem!=null?' · '+x.rem+(x.ft?' ft':'')+(x.past?' past':' left'):''}</span></span><span class="d">${x.yds??'–'}y</span><button class="x" data-act="delshot" data-v="${j}" aria-label="Delete shot ${j+1}">×</button></li>`).join('')}</ul></div>`:''}
+   ${h.shots.length?`<div class="box listbox"><ul class="shots">${h.shots.map((x,j)=>`<li><span class="n">${j+1}</span><span>${esc(x.club||'—')} · <span class="note">${x.type==='relief'?'Relief · ':''}${esc(x.lie||'')}${x.rem!=null?' · '+x.rem+(x.ft?' ft':'')+(x.past?' past':' left'):''}</span></span><span class="d">${x.yds??'–'}y</span><button class="x" data-act="delshot" data-v="${j}" aria-label="Delete shot ${j+1}">×</button></li>`).join('')}</ul></div>`:''}
    <div class="navb"><button class="btn alt" data-act="go" data-v="${i-1}" ${i===0?'disabled':''}>← Hole ${i}</button>${i<17?`<button class="btn pine" data-act="go" data-v="${i+1}">Hole ${i+2} →</button>`:`<button class="btn" data-act="view" data-v="card">Finish: see card</button>`}</div>
   </div>
  </div>`;
@@ -489,7 +491,7 @@ function cardHTML(r){
  const gold=hcp?(done===18&&sum(pts)>=36):(done>=9&&tot-parPlayed<=0);
  const dr=(a,b)=>fmtPar(sum(sc.slice(a,b).map((x,k)=>x==null?0:x-P(a+k))));
  const head=`<thead><tr><th>Hole</th><th>Yds</th><th>Par</th><th>SI</th><th>Score</th><th>Putts</th><th>FIR</th><th>GIR</th>${hcp?'<th>Pts</th>':''}</tr></thead>`;
- const row=(a,b,lab)=>{let o='';for(let i=a;i<b;i++){const s=sc[i],f=firH[i];o+=`<tr><td>${i+1}</td><td>${y[i]}</td><td>${P(i)}</td><td>${c.si[r.si][i]}</td><td><span class="sc ${cls(s,P(i))}">${s??''}</span></td><td>${r.holes[i].putts??''}</td><td>${f===undefined?'':f==='hit'?'✓':f==='left'?'←':f==='right'?'→':''}</td><td>${girOf(r,i)==null?'':girOf(r,i)?'✓':'·'}</td>${hcp?`<td>${pts[i]??''}</td>`:''}</tr>`}
+ const row=(a,b,lab)=>{let o='';for(let i=a;i<b;i++){const s=sc[i],f=firH[i];o+=`<tr><td>${i+1}</td><td>${y[i]}</td><td>${P(i)}</td><td>${c.si[r.si][i]}</td><td><span class="sc ${cls(s,P(i))}">${s??''}</span></td><td>${r.holes[i].putts??''}</td><td>${f===undefined?'<span class="na">N/A</span>':f==='hit'?'✓':f==='left'?'←':f==='right'?'→':''}</td><td>${girOf(r,i)==null?'':girOf(r,i)?'✓':'·'}</td>${hcp?`<td>${pts[i]??''}</td>`:''}</tr>`}
   const ss=sc.slice(a,b);o+=`<tr class="sub"><td>${lab}</td><td>${sum(y.slice(a,b))}</td><td>${sum(c.par.slice(a,b))}</td><td></td><td>${sum(ss)||''}</td><td>${sum(r.holes.slice(a,b).map(h=>h.putts))||''}</td><td></td><td></td>${hcp?`<td>${sum(pts.slice(a,b))}</td>`:''}</tr>`;return o};
  const date=new Date(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
  const clubs=clubStats([r]);
@@ -502,7 +504,7 @@ function cardHTML(r){
   <div class="tile"><span>Greens in reg</span><b>${girN.length?girHit+'/'+girN.length:'–'}</b><span>${girN.length?Math.round(girHit/girN.length*100)+'%':''}</span></div>
   <div class="tile"><span>Penalties</span><b>${sum(r.holes.map(h=>h.pen))}</b><span>strokes</span></div></div>
  <div class="box c-sum" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><h3 style="font-size:26px">Against par, hole by hole</h3><span class="note">Out ${dr(0,9)} · In ${dr(9,18)}</span></div>
-  <div class="swing">${sc.map((x,i)=>{const d=x==null?null:x-P(i),h=d==null?0:Math.min(Math.abs(d),3)*11;return`<div class="sw"><div class="up">${d!=null&&d<0?`<i style="height:${h}px"></i>`:''}</div><div class="mid${d===0?' p':''}"></div><div class="dn">${d!=null&&d>0?`<i style="height:${h}px"></i>`:''}</div><small>${i+1}</small></div>`}).join('')}</div></div>
+  <div class="swing">${sc.map((x,i)=>{const d=x==null?null:x-P(i),h=d==null?0:Math.min(Math.abs(d),3)*11;return`<div class="sw"><div class="up">${d!=null&&d>0?`<i style="height:${h}px"></i>`:''}</div><div class="mid${d===0?' p':''}"></div><div class="dn">${d!=null&&d<0?`<i style="height:${h}px"></i>`:''}</div><small>${i+1}</small></div>`}).join('')}</div></div>
  <div class="nines"><div class="c-front"><h3 class="nh">Front nine</h3><div class="scroll"><table>${head}<tbody>${row(0,9,'Out')}</tbody></table></div></div>
   <div class="c-back"><h3 class="nh">Back nine</h3><div class="scroll"><table>${head}<tbody>${row(9,18,'In')}</tbody></table></div></div></div>
  <div class="box totbar c-sum"><div><span>Yards</span><b>${sum(y)}</b></div><div><span>Par</span><b>${sum(c.par)}</b></div><div><span>Score</span><b>${tot||'–'}</b></div><div><span>Putts</span><b>${putts||'–'}</b></div><div><span>Fairways</span><b>${firHit}</b></div><div><span>Greens</span><b>${girHit}</b></div>${hcp?`<div><span>Points</span><b>${sum(pts)}</b></div>`:''}</div>
@@ -510,9 +512,9 @@ function cardHTML(r){
 }
 function firOf(r,i){const cur=S.round;S.round=r;try{return fir(i,r.holes[i])}finally{S.round=cur}}
 function girOf(r,i){const cur=S.round;S.round=r;try{return gir(i,r.holes[i])}finally{S.round=cur}}
-function clubStats(rounds){const m={};rounds.forEach(r=>r.holes.forEach(h=>h.shots.forEach(s=>{if(!s.club||!(s.yds>0)||['Water','OB'].includes(s.lie))return;(m[s.club]??=[]).push(+s.yds)})));
+function clubStats(rounds){const m={};rounds.forEach(r=>r.holes.forEach(h=>h.shots.forEach(s=>{if(!s.club||!(s.yds>0)||s.type==='relief'||['Water','OB'].includes(s.lie))return;(m[s.club]??=[]).push(+s.yds)})));
  return Object.entries(m).map(([k,a])=>({k,n:a.length,avg:Math.round(sum(a)/a.length),max:Math.max(...a)})).sort((a,b)=>ALLCLUBS.indexOf(a.k)-ALLCLUBS.indexOf(b.k))}
-function clubBars(cs){const top=Math.max(...cs.map(c=>c.max));return`<div class="bars">${cs.map(c=>`<div class="bar"><span>${esc(c.k)}</span><i style="width:${c.avg/top*100}%"></i><em>${c.avg}y avg · ${c.n}</em></div>`).join('')}</div><p class="note">Average carry-and-roll from logged shots, leaving out balls that found water or went out of bounds.</p>`}
+function clubBars(cs){const top=Math.max(...cs.map(c=>c.max));return`<div class="bars">${cs.map(c=>`<div class="bar"><span>${esc(c.k)}</span><i style="width:${c.avg/top*100}%"></i><em>${c.avg}y avg · ${c.n}</em></div>`).join('')}</div><p class="note">Average carry-and-roll from logged shots, leaving out relief shots and balls that found water or went out of bounds.</p>`}
 
 function vHist(){
  const hs=hist();const cs=clubStats(hs.concat(S.round?[S.round]:[]));
@@ -560,6 +562,7 @@ document.addEventListener('click',e=>{
  case'hp':S.hp=v;return render();
  case'cp':S.cp=v;return render();
  case'pin':H().pin=v;recalc();return render();
+ case'stype':(S.pend??={}).type=v;return render();
  case'cancel':S.pend=null;return render();
  case'saveshot':{const pd=S.pend||{},h=H(),pc=prevC(),o=pinOff(h.pin);
   if(!pd.club)return toast('Pick a club first');
@@ -569,11 +572,11 @@ document.addEventListener('click',e=>{
   const sg=sgn(pd);
   const ft=unit(pd)==='ft';
   let rc=lost?pc:(r!=null?sg*r/(ft?3:1)+o:(y>=0&&pc!=null?(pc<0?pc+y:pc-y):null));
-  h.shots.push({club:pd.club,p:pd.p||null,lie:pd.lie||null,yds:y>=0?y:null,rem:r,ft:ft&&r!=null,past:sg<0&&r!=null,rc,pin:h.pin||'mid'});
+  h.shots.push({club:pd.club,p:pd.p||null,lie:pd.lie||null,yds:y>=0?y:null,rem:r,ft:ft&&r!=null,past:sg<0&&r!=null,rc,pin:h.pin||'mid',type:pd.type==='relief'?'relief':'full'});
   if(lost)h.pen=(h.pen||0)+(pd.lie==='OB'?2:1);
   S.pend=null;return render()}
  case'delshot':{const h=H(),x=h.shots.splice(+v,1)[0];if(x&&(x.lie==='Water'||x.lie==='OB'))h.pen=Math.max(0,(h.pen||0)-(x.lie==='OB'?2:1));return render()}
- case'undo':{const h=H(),x=h.shots.pop();if(!x)return toast('No shots to undo');if(x.lie==='Water'||x.lie==='OB')h.pen=Math.max(0,(h.pen||0)-(x.lie==='OB'?2:1));S.pend={club:x.club,lie:x.lie,p:x.p,yds:x.yds??'',rem:x.rem??'',side:x.past?'past':'short',last:'rem'};toast('Shot '+(h.shots.length+1)+' undone');return render()}
+ case'undo':{const h=H(),x=h.shots.pop();if(!x)return toast('No shots to undo');if(x.lie==='Water'||x.lie==='OB')h.pen=Math.max(0,(h.pen||0)-(x.lie==='OB'?2:1));S.pend={type:x.type,club:x.club,lie:x.lie,p:x.p,yds:x.yds??'',rem:x.rem??'',side:x.past?'past':'short',last:'rem'};toast('Shot '+(h.shots.length+1)+' undone');return render()}
  case'fir':H().fir=fir(S.round.cur)===v?'x':v;return render();
  case'gir':{const w=v==='1';H().gir=gir(S.round.cur)===w?'x':w;return render()}
  case'putts':{const h=H();h.putts=Math.max(0,(h.putts??(+v>0?0:1))+ +v);return render()}

@@ -1,5 +1,5 @@
 // Keeps the app working with no signal on the course: network first, cached copy when offline.
-const C='berkshire-v14',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png',...Array.from({length:18},(_,i)=>`maps/blue-${i+1}.webp`),...Array.from({length:18},(_,i)=>`maps/red-${i+1}.webp`)];
+const C='berkshire-v15',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png',...Array.from({length:18},(_,i)=>`maps/blue-${i+1}.webp`),...Array.from({length:18},(_,i)=>`maps/red-${i+1}.webp`)];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
