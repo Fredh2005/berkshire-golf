@@ -60,8 +60,11 @@ input[type=text],input[type=number]{min-height:44px;border-radius:10px;border:1.
 .hole{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:820px){.hole{grid-template-columns:minmax(0,1fr)}}
 .photo{background:#fff;border-radius:16px;overflow:auto;text-align:center;max-height:72vh;border:1px solid var(--line)}
-.photo img{display:block;margin:auto;max-width:100%;max-height:72vh;object-fit:contain;cursor:zoom-in}
-.photo.zoom img{max-height:none;width:100%;cursor:zoom-out}
+.pw{position:relative;display:inline-block;line-height:0;max-width:100%}
+.photo img{display:block;max-width:100%;max-height:72vh;cursor:crosshair}
+.photo.zoom .pw{display:block}.photo.zoom img{max-height:none;width:100%}
+.dot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#fff;border:3px solid var(--pine);color:var(--pine);font:700 15px/22px Barlow,sans-serif;text-align:center;font-style:normal;pointer-events:none;box-shadow:0 1px 4px #0006}
+.dot.p{background:var(--acc);color:#fff;border-color:#fff}
 @media(min-width:821px){.mapcol{position:sticky;top:8px}}
 .mapwrap{background:#2f6a32;border-radius:16px;overflow:hidden;position:relative;height:min(64vh,640px);touch-action:manipulation}
 @media(max-width:820px){.mapwrap{height:52vh}}
@@ -231,6 +234,7 @@ function thru(){return S.round.holes.filter(h=>score(h)!=null).length}
 function toParNow(){let t=0;S.round.holes.forEach((h,i)=>{const s=score(h);if(s!=null)t+=s-par(i)});return t}
 const fmtPar=n=>n===0?'E':(n>0?'+'+n:''+n);
 
+const dot=(p,n,c)=>p&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1?`<i class="dot${c}" style="left:${p[0]*100}%;top:${p[1]*100}%">${n}</i>`:'';
 function vHole(){
  const i=S.round.cur,h=H(i),P=par(i),sc=score(h),pd=S.pend||{},club=pd.club,pin=h.pin||'mid',pc=prevC(),first=!h.shots.length,p3=P===3&&first;
  const m=MAPS[mkey(i)],nextN=h.shots.length+1;
@@ -244,7 +248,7 @@ function vHole(){
   <div class="tot"><span class="note">Total thru ${thru()}</span><div class="big" style="font-size:34px">${sum(S.round.holes.map(score))||0} <span style="color:var(--acc)">${fmtPar(toParNow())}</span></div></div></div>
  <div class="hole">
   <div class="mapcol">
-   ${m?`<div class="photo" id="photo"><img src="${esc(m.src)}" alt="Aerial photo of hole ${i+1}" id="himg"></div><p class="note" style="margin:6px 0 0">Tap the photo to enlarge it.</p>`
+   ${m?`<div class="photo" id="photo"><div class="pw" id="pw"><img src="${esc(m.src)}" alt="Aerial photo of hole ${i+1}" id="himg">${h.shots.map((x,j)=>dot(x.p,j+1,'')).join('')}${dot(pd.p,nextN,' p')}</div></div><div class="row" style="margin-top:6px"><span class="note" style="flex:1">Tap the photo to mark where the ball finished.</span><button class="chip sm" data-act="zoom">Enlarge</button></div>`
       :`<div class="box" style="text-align:center;padding:36px 14px"><b>No photo for this hole yet</b><p class="hint">You can load your own below.</p></div>`}
    <div class="row" style="margin-top:8px">
     <label class="btn alt" style="display:inline-grid;place-items:center;font-size:15px;min-height:44px">${m?.user?'Replace my photo':'Use my own photo'}<input type="file" accept="image/*" id="mapfile" hidden></label>
@@ -274,7 +278,8 @@ function vHole(){
   </div>
  </div>`;
  const cur=$('strip').querySelector('[aria-current=true]');cur?.scrollIntoView({block:'nearest',inline:'center'});
- $('himg')?.addEventListener('click',()=>$('photo').classList.toggle('zoom'));
+ $('pw')?.addEventListener('click',e=>{const r=$('himg').getBoundingClientRect(),p=[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)];
+  S.pend={...(S.pend||{}),p};$('pw').querySelector('.dot.p')?.remove();$('pw').insertAdjacentHTML('beforeend',dot(p,S.round.holes[S.round.cur].shots.length+1,' p'));save()});
  $('mapfile').addEventListener('change',loadMap);
  const live=(id,k,o)=>$(id).addEventListener('input',e=>{const pd=S.pend??={};pd[k]=e.target.value;pd.last=k;recalc();const f=$(o);if(f&&document.activeElement!==f)f.value=pd[o==='pyds'?'yds':'rem']??'';save()});
  live('prem','rem','pyds');live('pyds','yds','prem');
@@ -359,6 +364,7 @@ document.addEventListener('click',e=>{
  case'go':{const n=+v;if(n<0||n>17)return;S.round.cur=n;S.pend=null;loadMaps().then(render);return}
  case'club':S.pend={...(S.pend||{}),club:S.pend?.club===v?null:v};return render();
  case'lie':S.pend={...(S.pend||{}),lie:S.pend?.lie===v?null:v};return render();
+ case'zoom':{const ph=$('photo').classList.toggle('zoom');b.textContent=ph?'Shrink':'Enlarge';return}
  case'pin':H().pin=v;recalc();return render();
  case'cancel':S.pend=null;return render();
  case'saveshot':{const pd=S.pend||{},h=H(),pc=prevC(),o=pinOff(h.pin);
@@ -367,7 +373,7 @@ document.addEventListener('click',e=>{
   if(!(y>=0)&&r==null)return toast('Enter what is left to the pin, or the distance hit');
   const lost=pd.lie==='Water'||pd.lie==='OB';
   let rc=lost?pc:(r!=null?r+o:(y>=0&&pc!=null?pc-y:null));
-  h.shots.push({club:pd.club,lie:pd.lie||null,yds:y>=0?y:null,rem:r,rc,pin:h.pin||'mid'});
+  h.shots.push({club:pd.club,p:pd.p||null,lie:pd.lie||null,yds:y>=0?y:null,rem:r,rc,pin:h.pin||'mid'});
   if(lost)h.pen=(h.pen||0)+(pd.lie==='OB'?2:1);
   S.pend=null;return render()}
  case'delshot':H().shots.splice(+v,1);return render();
