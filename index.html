@@ -234,8 +234,11 @@ function vSetup(){
  </div></div>`;
 }
 
-function thru(){return S.round.holes.filter(h=>score(h)!=null).length}
-function toParNow(){let t=0;S.round.holes.forEach((h,i)=>{const s=score(h);if(s!=null)t+=s-par(i)});return t}
+// a hole counts towards the running total only once it is finished: putts entered, or a score set by hand
+const done=h=>h.man||h.putts!=null;
+const dscore=h=>done(h)?score(h):null;
+function thru(){return S.round.holes.filter(h=>dscore(h)!=null).length}
+function toParNow(){let t=0;S.round.holes.forEach((h,i)=>{const s=dscore(h);if(s!=null)t+=s-par(i)});return t}
 const fmtPar=n=>n===0?'E':(n>0?'+'+n:''+n);
 
 const dot=(p,n,c)=>p&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1?`<i class="dot${c}" style="left:${p[0]*100}%;top:${p[1]*100}%">${n}</i>`:'';
@@ -246,10 +249,10 @@ function vHole(){
  const ydsF=`<label style="flex:1"><span class="note">Distance hit (yds)</span><input type="number" id="pyds" inputmode="numeric" min="0" value="${esc(pd.yds??'')}"></label>`;
  const hint=unit(pd)==='ft'?'You are on the green. Enter the length of your putt in feet.':pc!=null&&pc<0?`The ball is ${-pc} yds past the middle of the green. Enter the distance of the next shot as normal.`:pc==null?'Enter the distance you hit. The last shot had no distance to work from.':p3?`Par 3: enter the yardage you hit. The hole is ${yds(i)} yds to the middle of the green.`:first?`Enter what is left to the pin. The hole is ${yds(i)} yds to the middle of the green.`:(h.shots[h.shots.length-1]?.lie==='Green'?`You are on the green, about ${Math.round(pc*3)} ft from the middle. Count your putts with the Putts buttons below.`:`Enter what is left to the pin. You had ${pc} yds to the middle of the green.`);
  $('app').innerHTML=`
- <div class="strip" id="strip">${S.round.holes.map((x,j)=>{const s=score(x);return`<button data-act="go" data-v="${j}" aria-current="${j===i}" aria-label="Hole ${j+1}">${j+1}<small>${s??'·'}</small></button>`}).join('')}</div>
+ <div class="strip" id="strip">${S.round.holes.map((x,j)=>{const s=dscore(x);return`<button data-act="go" data-v="${j}" aria-current="${j===i}" aria-label="Hole ${j+1}">${j+1}<small>${s??'·'}</small></button>`}).join('')}</div>
  <div class="hhead"><div class="big">Hole ${i+1}</div>
   <div class="meta"><div><span>Par</span><b>${P}</b></div><div><span>Yards</span><b>${yds(i)}</b></div><div><span>SI</span><b>${si(i)}</b></div>${strokes(i)?`<div><span>Shots rec'd</span><b>${strokes(i)}</b></div>`:''}</div>
-  <div class="tot"><span class="note">Total thru ${thru()}</span><div class="big" style="font-size:34px">${sum(S.round.holes.map(score))||0} <span style="color:var(--acc)">${fmtPar(toParNow())}</span></div></div></div>
+  <div class="tot"><span class="note">Total thru ${thru()}</span><div class="big" style="font-size:34px">${sum(S.round.holes.map(dscore))||0} ${thru()?`<span style="color:var(--acc)">${fmtPar(toParNow())}</span>`:''}</div></div></div>
  <div class="hole">
   <div class="mapcol">
    ${m?`<div class="photo" id="photo"><div class="pw" id="pw"><img src="${esc(m.src)}" alt="Aerial photo of hole ${i+1}" id="himg">${h.shots.map((x,j)=>dot(x.p,j+1,'')).join('')}${dot(pd.p,nextN,' p')}</div></div><div class="row" style="margin-top:6px"><span class="note" style="flex:1">Tap the photo to mark where the ball finished.</span><button class="chip sm" data-act="zoom">Enlarge</button></div>`
@@ -277,7 +280,7 @@ function vHole(){
     <div class="stat"><div class="t">Putts</div><div class="step"><button data-act="putts" data-v="-1" aria-label="One fewer putt">−</button><output>${h.putts??'–'}</output><button data-act="putts" data-v="1" aria-label="One more putt">+</button></div></div>
     <div class="stat"><div class="t">Penalties</div><div class="step"><button data-act="pen" data-v="-1" aria-label="One fewer penalty">−</button><output>${h.pen||0}</output><button data-act="pen" data-v="1" aria-label="One more penalty">+</button></div></div>
     <div class="stat" style="grid-column:1/-1"><div class="t">Score ${!h.man&&sc!=null?'<span class="auto">shots + putts + penalties</span>':''}${h.man?'<button class="auto" style="border:0;background:none" data-act="unman">use auto</button>':''}</div>
-     <div class="step"><button data-act="score" data-v="-1" aria-label="Lower score">−</button><output>${sc??'–'}${sc!=null?` <span style="font-size:20px;color:var(--mut)">${fmtPar(sc-P)}</span>`:''}</output><button data-act="score" data-v="1" aria-label="Higher score">+</button></div></div>
+     <div class="step"><button data-act="score" data-v="-1" aria-label="Lower score">−</button><output>${sc??'–'}${sc!=null&&done(h)?` <span style="font-size:20px;color:var(--mut)">${fmtPar(sc-P)}</span>`:''}</output><button data-act="score" data-v="1" aria-label="Higher score">+</button></div></div>
    </div>
    <div class="navb"><button class="btn alt" data-act="go" data-v="${i-1}" ${i===0?'disabled':''}>← Hole ${i}</button>${i<17?`<button class="btn pine" data-act="go" data-v="${i+1}">Hole ${i+2} →</button>`:`<button class="btn" data-act="view" data-v="card">Finish: see card</button>`}</div>
   </div>
@@ -365,7 +368,7 @@ document.addEventListener('click',e=>{
  case'tee':u.tee=v;if(v==='Red'&&u.si==='m')u.si='l';else if(v!=='Red'&&u.si==='l')u.si='m';return render();
  case'si':u.si=v;return render();
  case'bag':u.bag=u.bag.includes(v)?u.bag.filter(x=>x!==v):ALLCLUBS.filter(x=>u.bag.includes(x)||x===v);return render();
- case'start':if(S.round&&thru()>0)return ask('Start a new round? The one in progress will be saved to History first.','Start new','startok');return startRound();
+ case'start':if(S.round&&S.round.holes.some(h=>score(h)!=null))return ask('Start a new round? The one in progress will be saved to History first.','Start new','startok');return startRound();
  case'startok':$('layer').innerHTML='';if(S.round)archive();return startRound();
  case'go':{const n=+v;if(n<0||n>17)return;S.round.cur=n;S.pend=null;loadMaps().then(render);return}
  case'club':S.pend={...(S.pend||{}),club:S.pend?.club===v?null:v};return render();
