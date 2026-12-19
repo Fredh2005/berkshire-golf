@@ -197,9 +197,11 @@ const mkey=i=>S.round.course+'-'+(i+1);
 const pinOff=p=>({front:PIN_OFF,mid:0,back:-PIN_OFF})[p||'mid'];
 // yards from the ball to the middle of the green before the next shot (null if unknown)
 function prevC(){const h=H();if(!h.shots.length)return yds(S.round.cur);const l=h.shots[h.shots.length-1];return l.rc==null?null:l.rc}
+const sgn=pd=>pd.side==='past'?-1:1;
 function recalc(){const pd=S.pend;if(!pd)return;const h=H(),pc=prevC(),o=pinOff(h.pin);
- if(pd.last==='rem'&&pd.rem!==''&&pd.rem!=null){if(pc!=null){const d=Math.round(pc-(+pd.rem+o));pd.yds=d>=0?String(d):''}}
- else if(pd.last==='yds'&&pd.yds!==''&&pd.yds!=null){if(pc!=null){pd.rem=String(Math.max(0,Math.round(pc-(+pd.yds)-o)))}}}
+ if(pc==null)return;
+ if(pd.last==='rem'&&pd.rem!==''&&pd.rem!=null){const rc=sgn(pd)*(+pd.rem)+o,d=Math.round(pc<0?Math.abs(pc-rc):pc-rc);pd.yds=d>=0?String(d):''}
+ else if(pd.last==='yds'&&pd.yds!==''&&pd.yds!=null){const x=Math.round(pc<0?pc+(+pd.yds)-o:pc-(+pd.yds)-o);pd.side=x<0?'past':'short';pd.rem=String(Math.abs(x))}}
 
 /* ---------- Rendering ---------- */
 function setNav(){
@@ -238,9 +240,9 @@ const dot=(p,n,c)=>p&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1?`<i class="dot${c}" sty
 function vHole(){
  const i=S.round.cur,h=H(i),P=par(i),sc=score(h),pd=S.pend||{},club=pd.club,pin=h.pin||'mid',pc=prevC(),first=!h.shots.length,p3=P===3&&first;
  const m=MAPS[mkey(i)],nextN=h.shots.length+1;
- const remF=`<label style="flex:1"><span class="note">Left to the pin (yds)</span><input type="number" id="prem" inputmode="numeric" min="0" value="${esc(pd.rem??'')}"></label>`;
+ const past=pd.side==='past',remF=`<label style="flex:1"><span class="note">${past?'Past the pin (yds)':'Left to the pin (yds)'}</span><input type="number" id="prem" inputmode="numeric" min="0" value="${esc(pd.rem??'')}"></label>`;
  const ydsF=`<label style="flex:1"><span class="note">Distance hit (yds)</span><input type="number" id="pyds" inputmode="numeric" min="0" value="${esc(pd.yds??'')}"></label>`;
- const hint=pc==null?'Enter the distance you hit. The last shot had no distance to work from.':p3?`Par 3: enter the yardage you hit. The hole is ${yds(i)} yds to the middle of the green.`:first?`Enter what is left to the pin. The hole is ${yds(i)} yds to the middle of the green.`:`Enter what is left to the pin. You had ${pc} yds to the middle of the green.`;
+ const hint=pc!=null&&pc<0?`The ball is ${-pc} yds past the middle of the green. Enter the distance of the next shot as normal.`:pc==null?'Enter the distance you hit. The last shot had no distance to work from.':p3?`Par 3: enter the yardage you hit. The hole is ${yds(i)} yds to the middle of the green.`:first?`Enter what is left to the pin. The hole is ${yds(i)} yds to the middle of the green.`:`Enter what is left to the pin. You had ${pc} yds to the middle of the green.`;
  $('app').innerHTML=`
  <div class="strip" id="strip">${S.round.holes.map((x,j)=>{const s=score(x);return`<button data-act="go" data-v="${j}" aria-current="${j===i}" aria-label="Hole ${j+1}">${j+1}<small>${s??'·'}</small></button>`}).join('')}</div>
  <div class="hhead"><div class="big">Hole ${i+1}</div>
@@ -261,10 +263,11 @@ function vHole(){
     <div class="chips" style="margin-top:8px">${S.round.bag.filter(k=>k!=='Putter').map(k=>`<button class="chip sm" data-act="club" data-v="${esc(k)}" aria-pressed="${club===k}">${esc(k)}</button>`).join('')}</div>
     <p class="lbl">Where did it finish?</p><div class="chips">${LIES.map(l=>`<button class="chip sm" data-act="lie" data-v="${l}" aria-pressed="${pd.lie===l}">${l}</button>`).join('')}</div>
     <p class="lbl">Pin position</p><div class="seg" style="margin-top:0">${[['front','Front'],['mid','Middle'],['back','Back']].map(([v,t])=>`<button data-act="pin" data-v="${v}" aria-pressed="${pin===v}">${t}</button>`).join('')}</div>
-    <div class="row" style="margin-top:12px">${p3?ydsF+remF:remF+ydsF}</div>
+    <div class="seg" style="margin-top:12px">${[['short','Short of the pin'],['past','Past the pin']].map(([v,t])=>`<button data-act="side" data-v="${v}" aria-pressed="${(pd.side||'short')===v}">${t}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px">${p3?ydsF+remF:remF+ydsF}</div>
     <p class="hint">${hint}${pin!=='mid'?` A ${pin} pin is counted as ${PIN_OFF} yds ${pin==='front'?'short of':'past'} the middle.`:''}</p>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="saveshot">Log shot</button><button class="btn alt" data-act="cancel">Clear</button></div>
-    ${h.shots.length?`<ul class="shots">${h.shots.map((x,j)=>`<li><span class="n">${j+1}</span><span>${esc(x.club||'—')} · <span class="note">${esc(x.lie||'')}${x.rem!=null?' · '+x.rem+' left':''}</span></span><span class="d">${x.yds??'–'}y</span><button class="x" data-act="delshot" data-v="${j}" aria-label="Delete shot ${j+1}">×</button></li>`).join('')}</ul>`:''}
+    ${h.shots.length?`<ul class="shots">${h.shots.map((x,j)=>`<li><span class="n">${j+1}</span><span>${esc(x.club||'—')} · <span class="note">${esc(x.lie||'')}${x.rem!=null?' · '+x.rem+(x.past?' past':' left'):''}</span></span><span class="d">${x.yds??'–'}y</span><button class="x" data-act="delshot" data-v="${j}" aria-label="Delete shot ${j+1}">×</button></li>`).join('')}</ul>`:''}
    </div>
    <div class="stats" style="margin-top:6px">
     ${P>=4?`<div class="stat" style="grid-column:1/-1"><div class="t">Fairway in reg ${h.fir==null&&autoFir(i)!=null?'<span class="auto">auto</span>':''}</div><div class="seg">${[['left','← Left'],['hit','Hit'],['right','Right →']].map(([v,t])=>`<button data-act="fir" data-v="${v}" aria-pressed="${fir(i)===v}">${t}</button>`).join('')}</div></div>`:''}
@@ -281,7 +284,8 @@ function vHole(){
  $('pw')?.addEventListener('click',e=>{const r=$('himg').getBoundingClientRect(),p=[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)];
   S.pend={...(S.pend||{}),p};$('pw').querySelector('.dot.p')?.remove();$('pw').insertAdjacentHTML('beforeend',dot(p,S.round.holes[S.round.cur].shots.length+1,' p'));save()});
  $('mapfile').addEventListener('change',loadMap);
- const live=(id,k,o)=>$(id).addEventListener('input',e=>{const pd=S.pend??={};pd[k]=e.target.value;pd.last=k;recalc();const f=$(o);if(f&&document.activeElement!==f)f.value=pd[o==='pyds'?'yds':'rem']??'';save()});
+ const live=(id,k,o)=>$(id).addEventListener('input',e=>{const pd=S.pend??={};pd[k]=e.target.value;pd.last=k;recalc();const f=$(o);if(f&&document.activeElement!==f)f.value=pd[o==='pyds'?'yds':'rem']??'';
+  document.querySelectorAll('[data-act=side]').forEach(b=>b.setAttribute('aria-pressed',(pd.side||'short')===b.dataset.v));$('prem').previousElementSibling.textContent=pd.side==='past'?'Past the pin (yds)':'Left to the pin (yds)';save()});
  live('prem','rem','pyds');live('pyds','yds','prem');
 }
 
@@ -364,6 +368,7 @@ document.addEventListener('click',e=>{
  case'go':{const n=+v;if(n<0||n>17)return;S.round.cur=n;S.pend=null;loadMaps().then(render);return}
  case'club':S.pend={...(S.pend||{}),club:S.pend?.club===v?null:v};return render();
  case'lie':S.pend={...(S.pend||{}),lie:S.pend?.lie===v?null:v};return render();
+ case'side':S.pend={...(S.pend||{}),side:v};if(S.pend.rem!==''&&S.pend.rem!=null)S.pend.last='rem';recalc();return render();
  case'zoom':{const ph=$('photo').classList.toggle('zoom');b.textContent=ph?'Shrink':'Enlarge';return}
  case'pin':H().pin=v;recalc();return render();
  case'cancel':S.pend=null;return render();
@@ -372,8 +377,9 @@ document.addEventListener('click',e=>{
   const y=parseInt(pd.yds),r=pd.rem===''||pd.rem==null?null:Math.round(+pd.rem);
   if(!(y>=0)&&r==null)return toast('Enter what is left to the pin, or the distance hit');
   const lost=pd.lie==='Water'||pd.lie==='OB';
-  let rc=lost?pc:(r!=null?r+o:(y>=0&&pc!=null?pc-y:null));
-  h.shots.push({club:pd.club,p:pd.p||null,lie:pd.lie||null,yds:y>=0?y:null,rem:r,rc,pin:h.pin||'mid'});
+  const sg=sgn(pd);
+  let rc=lost?pc:(r!=null?sg*r+o:(y>=0&&pc!=null?(pc<0?pc+y:pc-y):null));
+  h.shots.push({club:pd.club,p:pd.p||null,lie:pd.lie||null,yds:y>=0?y:null,rem:r,past:sg<0&&r!=null,rc,pin:h.pin||'mid'});
   if(lost)h.pen=(h.pen||0)+(pd.lie==='OB'?2:1);
   S.pend=null;return render()}
  case'delshot':H().shots.splice(+v,1);return render();
