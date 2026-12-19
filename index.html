@@ -441,7 +441,7 @@ function vHole(){
     <div class="seg" style="margin-top:12px">${[['short','Short of the pin'],['past','Past the pin']].map(([v,t])=>`<button data-act="side" data-v="${v}" aria-pressed="${(pd.side||'short')===v}">${t}</button>`).join('')}</div>
     <div class="row" style="margin-top:10px">${p3?ydsF+remF:remF+ydsF}</div>
     <p class="hint">${hint}${pin!=='mid'?` A ${pin} pin is counted as ${PIN_OFF} yds ${pin==='front'?'short of':'past'} the middle.`:''}</p>
-    <div class="row" style="margin-top:10px"><button class="btn" data-act="saveshot">Log shot</button><button class="btn alt" data-act="cancel">Clear</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="saveshot">Log shot</button><button class="btn alt" data-act="cancel">Clear</button>${h.shots.length?`<button class="btn alt" data-act="undo" style="flex:none">↶ Undo</button>`:''}</div>
    </div>
    <div class="stats" style="margin-top:6px">
     ${P>=4?`<div class="stat fg"><div class="t">Fairway in reg ${h.fir==null&&autoFir(i)!=null?'<span class="auto">auto</span>':''}</div><div class="seg">${[['left','← Left'],['hit','Hit'],['right','Right →']].map(([v,t])=>`<button data-act="fir" data-v="${v}" aria-pressed="${fir(i)===v}">${t}</button>`).join('')}</div></div>`:''}
@@ -572,7 +572,8 @@ document.addEventListener('click',e=>{
   h.shots.push({club:pd.club,p:pd.p||null,lie:pd.lie||null,yds:y>=0?y:null,rem:r,ft:ft&&r!=null,past:sg<0&&r!=null,rc,pin:h.pin||'mid'});
   if(lost)h.pen=(h.pen||0)+(pd.lie==='OB'?2:1);
   S.pend=null;return render()}
- case'delshot':H().shots.splice(+v,1);return render();
+ case'delshot':{const h=H(),x=h.shots.splice(+v,1)[0];if(x&&(x.lie==='Water'||x.lie==='OB'))h.pen=Math.max(0,(h.pen||0)-(x.lie==='OB'?2:1));return render()}
+ case'undo':{const h=H(),x=h.shots.pop();if(!x)return toast('No shots to undo');if(x.lie==='Water'||x.lie==='OB')h.pen=Math.max(0,(h.pen||0)-(x.lie==='OB'?2:1));S.pend={club:x.club,lie:x.lie,p:x.p,yds:x.yds??'',rem:x.rem??'',side:x.past?'past':'short',last:'rem'};toast('Shot '+(h.shots.length+1)+' undone');return render()}
  case'fir':H().fir=fir(S.round.cur)===v?'x':v;return render();
  case'gir':{const w=v==='1';H().gir=gir(S.round.cur)===w?'x':w;return render()}
  case'putts':{const h=H();h.putts=Math.max(0,(h.putts??(+v>0?0:1))+ +v);return render()}
