@@ -147,6 +147,12 @@ const COURSES={
        Yellow:[210,329,457,144,316,469,350,392,301,161,468,348,143,353,396,443,367,387],
        Red:[207,301,425,133,273,438,328,355,275,151,402,334,127,348,357,427,352,350]}}
 };
+const BUILTIN={blue:[
+ [532,952,[330,850],[310,155]],[492,1244,[232,1020],[240,160]],[526,1188,[265,1060],[295,165]],[514,1082,[210,830],[255,185]],
+ [518,1206,[245,985],[170,165]],[510,1378,[165,1195],[205,125]],[554,1044,[320,845],[190,140]],[544,1380,[295,1235],[270,130]],
+ [556,1446,[240,1310],[250,190]],[520,1128,[285,900],[245,150]],[568,1638,[335,1500],[360,130]],[518,1632,[345,1395],[230,185]],
+ [556,1322,[240,970],[240,235]],[518,1454,[200,1350],[175,160]],[568,1362,[210,1195],[205,105]],[564,1448,[320,1360],[190,165]],
+ [530,1498,[250,1295],[310,165]],[522,1512,[248,1400],[185,140]]]};
 const TEES=['White','Yellow','Red'];
 const ALLCLUBS=['Driver','3 wood','5 wood','7 wood','2 hybrid','3 hybrid','4 hybrid','5 hybrid','2 iron','3 iron','4 iron','5 iron','6 iron','7 iron','8 iron','9 iron','PW','GW','SW','LW','Putter'];
 const DEFBAG=['Driver','3 wood','5 wood','4 hybrid','5 iron','6 iron','7 iron','8 iron','9 iron','PW','GW','SW','Putter'];
@@ -274,7 +280,7 @@ function vHole(){
  <div class="hole">
   <div>
    <div class="mapwrap">${mapSVG()}
-    <div class="maptag">${calib?'Setting up your map':(g.sch?'Schematic: distances to scale':'Your map')} · ${toPin()} yds to pin</div>
+    <div class="maptag">${calib?'Setting up your map':(g.sch?'Schematic: distances to scale':(m.builtin?'Course map':'Your map'))} · ${toPin()} yds to pin</div>
     ${calib?`<div class="calib">${calib==='tee'?'Tap the tee you play from':'Now tap the centre of the green'}</div>`:''}</div>
    <div class="row" style="margin-top:8px">
     <label class="btn alt" style="display:inline-grid;place-items:center;font-size:15px;min-height:44px">${m?'Replace map':'Use my own map'}<input type="file" accept="image/*" id="mapfile" hidden></label>
@@ -411,7 +417,7 @@ document.addEventListener('click',e=>{
  case'score':{const h=H(),cur=score(h)??par(S.round.cur)-(+v);h.man=true;h.score=Math.max(1,cur+ +v);return render()}
  case'unman':H().man=false;H().score=null;return render();
  case'recal':calib='tee';MAPS[mkey(S.round.cur)].tee=null;MAPS[mkey(S.round.cur)].green=null;return render();
- case'delmap':idb.del(mkey(S.round.cur));delete MAPS[mkey(S.round.cur)];calib=null;return render();
+ case'delmap':idb.del(mkey(S.round.cur));MAPS[mkey(S.round.cur)]=null;calib=null;return render();
  case'gps':return gps();
  case'copy':return copy(cardText(S.round));
  case'copyold':return copy(cardText(hist()[+v]));
@@ -432,7 +438,9 @@ function gps(){const i=S.round.cur;navigator.geolocation.getCurrentPosition(pos=
  if(!prev){toast('Tee marked. Walk to your ball and press again.');return render()}
  const y=Math.round(hav(prev,c));S.pend={...(S.pend||{}),yds:y,ydsMan:true};toast(`${y} yds by GPS. Now tap where the ball is.`);render()},
  ()=>toast('Location is not available here. Tap the map instead.'),{enableHighAccuracy:true,timeout:10000})}
-async function loadMaps(){if(!S.round)return;const k=mkey(S.round.cur);if(!(k in MAPS)){const m=await idb.get(k);if(m)MAPS[k]=m}}
+async function loadMaps(){if(!S.round)return;const k=mkey(S.round.cur);if(!(k in MAPS)){let m=await idb.get(k);
+ if(!m){const b=BUILTIN[S.round.course]?.[S.round.cur];if(b)m={src:`maps/${S.round.course}-${S.round.cur+1}.webp`,w:b[0],h:b[1],tee:b[2],green:b[3],builtin:true}}
+ MAPS[k]=m||null}}
 
 /* ---------- Boot ---------- */
 function start(d){S=d&&d.v?d:store.get('bk.state',null)||defaults();if(!S.setup)S=defaults();window.claude?.hot?.snapshot?.(()=>S);loadMaps().then(render)}
